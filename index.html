@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Prep - Technetix</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#08080c',
+                        primary: '#1d4ed8', // blue-700
+                        accent: '#eab308', // gold/yellow-500
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #08080c;
+            color: #f3f4f6;
+            background-image: radial-gradient(circle at 15% 50%, rgba(29, 78, 216, 0.15), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(234, 179, 8, 0.1), transparent 25%);
+            background-attachment: fixed;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Markdown Styling */
+        .markdown-content h1 { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: #eab308; }
+        .markdown-content h2 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; color: #60a5fa;}
+        .markdown-content h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .markdown-content p { margin-bottom: 1rem; line-height: 1.6; }
+        .markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-content li { margin-bottom: 0.5rem; }
+        .markdown-content strong { color: #fff; font-weight: 600; }
+        .markdown-content a { color: #60a5fa; text-decoration: underline; }
+        .markdown-content table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1.5rem; }
+        .markdown-content th, .markdown-content td { border: 1px solid rgba(255,255,255,0.1); padding: 0.75rem; text-align: left; }
+        .markdown-content th { background-color: rgba(255,255,255,0.05); font-weight: 600; color: #eab308; }
+        
+        /* Flashcard 3D */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-transition { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        
+        /* Audio Visualizer */
+        .bar {
+            width: 4px;
+            height: 10px;
+            background-color: #60a5fa;
+            margin: 0 2px;
+            border-radius: 2px;
+            display: inline-block;
+            animation: bounce 1s infinite alternate;
+        }
+        .bar:nth-child(even) { animation-delay: 0.3s; background-color: #eab308; }
+        .bar:nth-child(3n) { animation-delay: 0.6s; }
+        @keyframes bounce {
+            0% { transform: scaleY(1); }
+            100% { transform: scaleY(3); }
+        }
+        .paused .bar { animation-play-state: paused; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+    <!-- Navbar -->
+    <nav class="glass flex justify-between items-center px-6 py-4 sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg"><i class="fa-solid fa-rocket"></i></div>
+            <span class="text-xl font-bold tracking-wider">ANTIGRAVITY <span class="text-accent font-light">OS</span></span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <span class="px-3 py-1 rounded-full bg-blue-900/40 text-blue-300 text-sm border border-blue-500/30 flex items-center"><i class="fa-regular fa-calendar mr-2"></i> Upcoming Meeting</span>
+            <button class="bg-white/10 hover:bg-white/20 transition px-4 py-2 rounded text-sm flex items-center shadow" onclick="window.print()">
+                <i class="fa-solid fa-file-pdf mr-2 text-accent"></i> Export PDF
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="glass mx-6 mt-6 p-8 rounded-xl flex flex-col md:flex-row justify-between items-center relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-accent/10 rounded-full filter blur-3xl -z-10 translate-x-1/2 -translate-y-1/4"></div>
+        <div class="z-10 mb-6 md:mb-0">
+            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-accent mb-2">Technetix</h1>
+            <p class="text-gray-400 text-lg">Meeting Preparation & Intelligence Dashboard</p>
+        </div>
+        <div class="glass p-4 rounded-lg flex items-center space-x-4 z-10 w-full md:w-auto">
+            <button id="playBtn" class="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-blue-600 flex items-center justify-center text-white hover:scale-105 transition shadow-lg shadow-blue-500/30">
+                <i class="fa-solid fa-play" id="playIcon"></i>
+            </button>
+            <div>
+                <p class="text-sm text-gray-300 mb-1 font-medium">AI Audio Briefing</p>
+                <div class="flex items-end h-6 paused" id="visualizer">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+            </div>
+            <audio id="audioElement" src="audio_briefing.mp3"></audio>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex-1 mx-6 mt-6 mb-12 flex flex-col md:flex-row gap-6">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 flex-shrink-0">
+            <div class="glass rounded-xl p-3 flex flex-col space-y-1 sticky top-24">
+                <button class="tab-btn active w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="briefing">
+                    <i class="fa-solid fa-file-signature w-6 text-blue-400 mr-3"></i> Executive Briefing
+                </button>
+                <button class="tab-btn w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="intel">
+                    <i class="fa-solid fa-chess-knight w-6 text-accent mr-3"></i> Competitive Intel
+                </button>
+                <button class="tab-btn w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="research">
+                    <i class="fa-solid fa-microscope w-6 text-purple-400 mr-3"></i> Deep Research
+                </button>
+                <div class="h-px bg-white/10 my-2"></div>
+                <button class="tab-btn w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="infographic">
+                    <i class="fa-solid fa-chart-line w-6 text-emerald-400 mr-3"></i> Market Infographic
+                </button>
+                <div class="h-px bg-white/10 my-2"></div>
+                <button class="tab-btn w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="quiz">
+                    <i class="fa-solid fa-clipboard-question w-6 text-orange-400 mr-3"></i> Knowledge Quiz
+                </button>
+                <button class="tab-btn w-full text-left px-4 py-3 rounded-lg flex items-center text-gray-300 hover:bg-white/5 transition" data-target="flashcards">
+                    <i class="fa-solid fa-layer-group w-6 text-indigo-400 mr-3"></i> Flashcards
+                </button>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="glass flex-1 rounded-xl p-8 min-h-[600px] relative overflow-hidden">
+            <!-- Briefing -->
+            <div id="content-briefing" class="tab-content block markdown-content"></div>
+            <!-- Intel -->
+            <div id="content-intel" class="tab-content hidden markdown-content"></div>
+            <!-- Research -->
+            <div id="content-research" class="tab-content hidden markdown-content"></div>
+            
+            <!-- Infographic -->
+            <div id="content-infographic" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6 text-accent">Market Landscape Infographic</h2>
+                <div class="rounded-xl overflow-hidden border border-white/10 bg-white/5 p-4 flex justify-center">
+                    <img src="04_market_infographic.png" alt="Market Infographic" class="max-w-full h-auto rounded drop-shadow-2xl">
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="content-quiz" class="tab-content hidden h-full flex flex-col">
+                <h2 class="text-2xl font-bold mb-6 text-accent">Knowledge Readiness Test</h2>
+                <div id="quiz-container" class="max-w-3xl mx-auto w-full flex-1">
+                    <!-- Quiz dynamically rendered here -->
+                </div>
+            </div>
+
+            <!-- Flashcards -->
+            <div id="content-flashcards" class="tab-content hidden h-full flex flex-col items-center justify-center">
+                <h2 class="text-2xl font-bold mb-8 text-accent self-start w-full">Rapid Review Flashcards</h2>
+                
+                <div class="relative w-full max-w-2xl aspect-[3/2] perspective-1000 cursor-pointer mx-auto" id="flashcard-container" onclick="flipCard()">
+                    <div id="flashcard-inner" class="w-full h-full relative transform-style-3d card-transition shadow-2xl">
+                        <!-- Front -->
+                        <div class="absolute w-full h-full backface-hidden rounded-2xl bg-gradient-to-br from-blue-900 to-indigo-900 border border-blue-500/30 p-10 flex flex-col items-center justify-center text-center">
+                            <span class="absolute top-4 left-4 text-blue-400/50 text-sm font-bold uppercase tracking-widest">Question</span>
+                            <i class="fa-regular fa-circle-question text-4xl text-blue-400/30 mb-6"></i>
+                            <h3 id="fc-question" class="text-3xl font-semibold leading-relaxed text-white">Loading...</h3>
+                            <span class="absolute bottom-4 text-gray-400 text-sm"><i class="fa-solid fa-hand-pointer mr-1"></i> Click to flip</span>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-yellow-900 to-orange-900 border border-yellow-500/30 p-10 flex flex-col items-center justify-center text-center overflow-y-auto">
+                            <span class="absolute top-4 left-4 text-yellow-400/50 text-sm font-bold uppercase tracking-widest">Answer</span>
+                            <i class="fa-regular fa-lightbulb text-4xl text-yellow-400/30 mb-6"></i>
+                            <p id="fc-answer" class="text-2xl leading-relaxed text-white">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-8 mt-10">
+                    <button onclick="prevCard()" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition focus:outline-none"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="text-lg font-medium"><span id="fc-current" class="text-accent">1</span> / <span id="fc-total">10</span></div>
+                    <button onclick="nextCard()" class="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition focus:outline-none"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <!-- Progress dots -->
+                <div id="fc-dots" class="flex space-x-2 mt-6"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Data Injection -->
+    <script type="text/markdown" id="md-briefing">Here is the comprehensive executive pre-meeting briefing document prepared for the upcoming strategic meeting with Technetix. 
+
+### 1) Company Overview
+**Background:** Technetix is a market-leading technology company founded in 1990 and headquartered in Albourne, United Kingdom, with extensive global operations across the Americas, Europe, Africa, and the Asia Pacific [1-3]. The company holds 135 patents and is a pioneer in broadband cable network performance optimization and distributed access architecture [3].
+**Size:** The company employs approximately 180 to 300 people [2, 4] and sells 114 million products annually to over 70 countries [1].
+**Leadership:** 
+*   **Paul Broadhurst:** Founder & Chief Executive Officer [3]
+*   **Jan Ariesen:** Chief Technology Officer [3]
+*   **Philip Deakin:** Chief Financial Officer [3]
+*   **Premton Bogaj:** Chief Product Officer [3]
+*   **Phil Scott** (CSO Europe) & **Mike Chouinard** (CSO Americas) [3]
+**Financials:** The company is privately held (Private Equity-backed) and reported a record 2023, with revenues rising 33% to £123.5 million ($155.46 million USD) and a gross profit of £35.8 million ($45.11 million USD) [5, 6]. Its Americas revenue surged 282% in 2023 to £62.6 million ($83.44 million USD) [6].
+**Business Model:** B2B hardware and software solutions provider, operating a ‘one-stop-shop’ supply chain services model that delivers proprietary innovations alongside vetted third-party products [1, 7].
+**Core Products:** 
+*   **Broadband Cable:** Extended Spectrum DOCSIS (ESD), Full Duplex DOCSIS (FDx), DAA nodes, and smart amplifiers (e.g., the diplex-filterless DBT-1800) [8, 9].
+*   **Fiber Networks:** Remote Optical Line Terminals (rOLT), GPON / XGS-PON units, and HDOSS-32 splitters [9].
+*   **Wireless/Powering:** Virtual Segmentation™ (fiber-like 10 Gbps connections over coax), DOCSIS gateways, and energy-efficient standby batteries [9, 10].
+**Key Clients:** Charter Communications, Virgin Media Ireland, Liberty Global, VodafoneZiggo, BT, and Mediacom [4, 11-13].
+**Recent Developments:** Acquired Lindsay Broadband to expand network power and wireless offerings [14], promoted Matthijs Laro to Director of Research [15], and successfully rolled out 1.8 GHz smart amplifiers to North American Tier 1 operators [8, 16].
+**Meeting Context:** This meeting brings together the Ubee team (led by Yanfu Lin) and the Technetix team (including Maarten Markhorst, Diego, Madourai, Hiten, Dennis, and Mark Basham) [17]. The core objectives are to dive into the Technetix Broadband Cable Product Roadmap, assess quality and manufacturing processes for the DBC-1800-G Project, finalize BOM pricing/payment terms, and review the RFQ for ONUs [17]. The ultimate goal is to cement technological synergies and roadmap alignment around DOCSIS and GPON/ONU platforms [17].
+
+### 2) Competitive Landscape
+*   **CommScope (Arris):** 
+    *   *Approach:* Global leader leveraging a massive installed base (e.g., E6000 CER) and deep Tier-1 operator relationships to drive DOCSIS 4.0 upgrades [18].
+    *   *Technetix Advantage:* CommScope's innovation is constrained by post-acquisition debt [19]. Technetix bypasses them with high-efficiency innovations like their Direction Neutral Amplifiers (without diplex filters), which reduce power consumption by over 30% and eliminate the need for upgrades during future frequency split changes [20, 21].
+*   **Cisco Systems:** 
+    *   *Approach:* Networking giant with strong cybersecurity and converged IP-optical platforms [19, 22]. 
+    *   *Technetix Advantage:* Cisco is officially phasing out its HFC hardware market presence (amplifiers, taps, and nodes) to focus solely on CCAP/CMTS software [14, 23]. This market exit presents a massive, immediate capture opportunity for Technetix's hardware portfolio.
+*   **Huawei Technologies:** 
+    *   *Approach:* Operates on massive R&D intensity and vertical integration to dominate the Asia-Pacific and emerging markets with low-cost HFC and PON hardware [24, 25]. 
+    *   *Technetix Advantage:* Huawei faces severe geopolitical sanctions and a mandated phase-out in European (e.g., Germany by 2029) and North American networks [26, 27]. Technetix is perfectly positioned as a trusted Western alternative.
+*   **Teleste Corporation:**
+    *   *Approach:* A Finnish specialist focusing heavily on energy-efficient amplifiers and European green-funding pathways [13]. 
+    *   *Technetix Advantage:* Technetix has a vastly superior footprint in the high-growth North American market (evidenced by their recent 282% regional revenue surge) and uniquely offers Virtual Segmentation to push 10 Gbps over existing coax [6, 28].
+
+### 3) Market Opportunity
+*   **Specific Dollar Figures:** The global Hybrid Fiber Coaxial (HFC) market is valued at $14.96 billion in 2025 and is projected to reach $21.58 billion by 2030 [29]. The sub-segment of CATV Amplifiers alone is poised to grow from $630.00 million in 2025 to $1.08 billion by 2032 [30]. Overarching Telecom Equipment spending will expand to $942.76 billion by 2031 [31].
+*   **Growth Rates:** The HFC market is growing at a 7.60% CAGR [29], while the CATV Amplifiers segment is compounding at a 7.03% CAGR [32]. The 5G standalone and advanced network component segments are surging at a massive 20.35% CAGR [33].
+*   **Government Initiatives:** Massive broadband subsidies are driving near-term deployments. The **$42.45 billion BEAD program** in the U.S. enters peak construction phases in 2026/2027, heavily subsidizing fiber and HFC rural upgrades [34, 35]. In Europe, the **EU Digital Decade** targets gigabit connectivity for all by 2030 [36], complemented by initiatives like the UK's **Project Gigabit** [37].
+
+### 4) Key Talking Points
+1.  **Exploiting Competitor Exits:** *"With Cisco phasing out its traditional amplifier and node hardware [23], how can Ubee and Technetix jointly accelerate go-to-market strategies to capture this orphaned market share in North America?"*
+2.  **DBC-1800-G Project Acceleration:** *"To ensure the DBC-1800-G Project hits the market with optimal margins, let's align today on our exact manufacturing quality tolerances and BOM cost structures [17]."*
+3.  **ONU RFQ and Fiber Synergies:** *"Regarding the current RFQ on ONUs [17], how can we best align Ubee’s customer-premises expertise with Technetix's PON edge (rOLT/XGS-PON) to create a seamless, end-to-end proposition for Tier-1 operators?"*
+4.  **TCO and Sustainability as a Joint Pitch:** *"Technetix’s Distributed Gain Architecture (DGA) cuts power by 30% and OPEX substantially [20, 21]. How can we frame our combined product roadmap to operators prioritizing ESG goals and lower total cost of ownership?"*
+5.  **Capitalizing on BEAD Funding:** *"As BEAD funding initiates peak construction [34], what joint supply chain and compliance strategies (e.g., 'Buy America' standards) do we need to implement immediately to secure these subsidized contracts?"*
+
+### 5) Handling Objections
+
+| Objection | Response |
+| :--- | :--- |
+| **"Upgrading to 1.8GHz DOCSIS 4.0 is too expensive and complex compared to deploying FTTH."** | **Response:** Technetix's Distributed Gain Architecture (DGA) paired with direction-neutral amplifiers (DBT-1800) eliminates the need for diplex filters. This future-proofs the network for 15-20 years and reduces OPEX by 37% and power consumption by over 30%, making it financially competitive with 1.2GHz gear and FTTH overbuilds [16, 20, 38]. |
+| **"Global supply chain volatility and semiconductor shortages could delay the DBC-1800-G project."** | **Response:** Technetix operates a highly agile supply chain service model, successfully navigating global shortages. As proven by their recent work with Virgin Media Ireland, they can design, prototype, and deliver complex high-performance solutions (like XGS-PON splitters) in just 8 weeks [39, 40]. |
+| **"Cable operators are abandoning HFC entirely in favor of 100% Fiber (PON) networks."** | **Response:** While FTTH is growing, civic permit delays and digging costs make pure fiber slow to deploy [41]. Technetix bridges this gap perfectly with "Virtual Segmentation" (delivering 10 Gbps over existing coax in days) while simultaneously offering robust GPON/XGS-PON and rOLT products for operators executing phased fiber migrations [10, 41, 42]. |
+
+### 6) Recommended Next Steps
+1.  **Finalize the ONU Commercial Agreement:** Review and lock in the BOM pricing and payment terms for the outstanding ONU RFQ to immediately advance to the procurement and integration phase [17].
+2.  **Establish a Milestone Roadmap for DBC-1800-G:** Define concrete engineering, quality assurance, and manufacturing timelines for the DBC-1800-G project to ensure synchronization between Ubee and Technetix engineering teams [17].
+3.  **Draft a Joint "Cisco/Huawei-Replacement" Strategy:** Create a targeted sales playbook combining Ubee and Technetix solutions aimed directly at North American and European MSOs currently seeking replacements for Cisco's discontinued HFC hardware and Huawei's restricted network infrastructure [23, 26].</script>
+    <script type="text/markdown" id="md-intel">### Top 3 Things to Know
+
+**The 2026 DOCSIS 4.0 & 1.8GHz Upgrade Wave Has Arrived**
+*   After a slump in cable operator spending driven by inventory gluts, the broadband access market is entering a massive 2026 rebound [1, 2].
+*   Tier-1 operators (like Comcast and Charter) are aggressively accelerating hybrid fiber-coax (HFC) upgrades to 1.8GHz amplifiers and next-gen taps to prepare for DOCSIS 4.0 [3, 4].
+*   A major driver is the cost delta: 1.8GHz technology is priced nearly on par with 1.2GHz gear, giving operators an affordable way to future-proof their coax networks for another 15–20 years without immediate full-fiber overbuilds [5].
+*   **Your angle:** Position your solutions as a highly competitive bridge. Emphasize that upgrading the outside plant to 1.8GHz allows operators to efficiently defend their footprint against fiber competitors while managing capital expenditure (CAPEX) effectively [5, 6].
+
+**Software-Centric Architecture and DAA are the New Battlegrounds**
+*   The telecom equipment market is aggressively pivoting from proprietary hardware to cloud-native software and services, with virtual CMTS (vCMTS) gaining rapid traction [7, 8].
+*   Distributed Access Architecture (DAA) deployments—specifically Remote PHY and Remote MACPHY—are ramping up as operators pursue 10G speeds [9, 10].
+*   Market leaders like Harmonic currently dominate the vCMTS space (98% market share), but competitors like Vecima are securing major Tier-1 footprints (such as Cox Communications) to disrupt the landscape [11-13].
+*   **Your angle:** Sell on the value of "open interoperability." Operators are highly sensitive to vendor lock-in; proving that your Remote MACPHY nodes or software seamlessly integrate with multiple vCMTS cores is a critical differentiator for winning Tier-1 contracts [10, 14, 15].
+
+**Sustainability and TCO are Forcing Hardware Redesigns**
+*   Access networks consume 70% to 80% of a Multiple System Operator's (MSO) electrical power [16]. 
+*   Transitioning to traditional high-power DOCSIS 4.0 amplifiers threatens to double this energy consumption, conflicting with strict ESG mandates in North America and Europe [16, 17].
+*   Innovations like Distributed Gain Architecture (DGA) and energy-efficient GaN (Gallium Nitride) amplifiers are reshaping procurement by drastically lowering power draw and operating expenses (OPEX) [18-20].
+*   **Your angle:** Pivot your pitch from peak bandwidth speeds to Total Cost of Ownership (TCO). Highlight that adopting smarter, low-power network designs (like diplex-filter-free amplifiers) guarantees lower truck roll costs and massive long-term OPEX savings [16, 21, 22].
+
+### Market Numbers to Drop in Conversation
+
+*   **$42.45 billion:** The massive influx of federal funding from the U.S. BEAD program, which mandates high-speed rural connectivity and is triggering peak broadband construction years in 2026 and 2027 [23, 24].
+*   **$4.8 billion:** The total global revenue for the broadband access equipment market in Q4 2025, which rose **7%** sequentially, indicating the start of a strong 2026 rebound [1, 25].
+*   **$1,084.89 million:** The projected size of the global CATV Amplifiers market by 2032, expanding at a steady **7.03%** CAGR [26, 27].
+*   **60%:** The current footprint of fiber broadband in the U.S., which now passes over **84.6 million** unique household addresses [28-30].
+*   **70% to 85%:** The massive adjusted EBITDA growth Vecima Networks expects in the next 12 months, driven by an anticipated **20% to 30%** surge in DAA equipment revenue [31, 32].
+*   **37%:** The reduction in Total Cost of Ownership (TCO) that operators can achieve over 10 years by utilizing Distributed Gain Architecture (DGA) instead of high-power DOCSIS networks, alongside a **50%** reduction in power consumption [19, 33].
+*   **$350 million:** The projected annual value of the global virtual CMTS (vCMTS) market by calendar 2029, a space where only three major vendors currently compete [34].
+*   **282%:** The astronomical revenue growth Technetix achieved in the Americas in 2023, hitting **$83.44 million**, largely by capturing market share as Cisco exited the cable hardware space [35, 36].
+*   **17.5%:** CommScope's leading market share in the CATV amplifier sector (generating **$110 million** in 2025), closely trailed by Cisco at **13.5%** (**$85 million**) [37].
+*   **65.10%:** The massive share of the telecom equipment market now dominated by software revenue, while services represent the fastest-growing component at a **19.35%** CAGR [38].</script>
+    <script type="text/markdown" id="md-research">**Deep Research Report: Macro Trends Affecting the Broadband Cable & Telecommunications Infrastructure Industry (2026–2028)**
+
+**Company Focus:** Technetix (and its competitive ecosystem) 
+**Industry:** Broadband Cable, Fiber Optics, and Telecommunications Network Infrastructure
+
+Based on the provided market intelligence, financial reports, and industry analyses, the broadband infrastructure industry is entering a critical inflection point in 2026. Technetix—a global manufacturer of broadband network transmission equipment specializing in Hybrid Fiber-Coaxial (HFC), Distributed Access Architecture (DAA), and Extended Spectrum DOCSIS (ESD) [1, 2]—faces a landscape defined by massive public funding, technological convergence, and supply chain volatility. 
+
+Here is an analysis of the macro trends shaping the industry over the next two years.
+
+### 1. The Rebound of DOCSIS 4.0 and Distributed Access Architecture (DAA)
+After a period of reduced spending as service providers digested excess inventory and waited for next-generation "unified" silicon, **2026 is widely projected to be a major growth inflection point for cable access equipment** [3, 4]. Operators like Charter and Comcast are aggressively ramping up their HFC network upgrades using DAA and DOCSIS 4.0 to achieve multi-gigabit, symmetrical speeds [5, 6]. 
+*   **The 1.8GHz Upgrade Cycle:** North American operators are heavily focused on expanding their HFC plant spectrum to 1.8GHz. This represents the first major outside plant investment in two decades, allowing operators to future-proof their existing coaxial networks for the next 15 to 20 years without laying entirely new fiber [7, 8].
+*   **Competitive Pressures:** Competitors like Vecima are projecting 20% to 30% revenue spikes in 2026 directly tied to Tier 1 operators rolling out DAA and virtual Cable Modem Termination Systems (vCMTS) [9, 10].
+
+### 2. The Total Cost of Ownership (TCO) Battle: HFC vs. Fiber-to-the-Home (FTTH)
+Cable operators face intense pressure from municipal and private FTTH overbuilders [11]. While FTTH offers superior long-term OPEX and reliability, the upfront CapEx of trenching fiber (often exceeding $1,000 per home passed) makes HFC upgrades an economic necessity in many markets [6, 12, 13].
+*   **Power Consumption and Sustainability:** Modernizing HFC networks to support DOCSIS 4.0 traditionally requires high-power amplifiers (HPA), which drastically increases energy consumption and OPEX [14, 15]. 
+*   **The DGA Advantage:** Technetix's proprietary Distributed Gain Architecture (DGA) directly targets this macro challenge. By utilizing low-power, 20 dB direction-neutral amplifiers, operators can **reduce electrical power consumption by over 50%, increase data capacity by 41%, and lower the Total Cost of Ownership by 37%** compared to traditional high-power alternatives [16-18]. 
+
+### 3. The Impact of BEAD and Public Broadband Stimulus
+Public funding is shifting from planning to execution. The U.S. government’s $42.45 billion Broadband Equity, Access, and Deployment (BEAD) program, alongside Europe's Gigabit Infrastructure Act, will trigger peak construction years in 2026 and 2027 [19, 20].
+*   **Technology Neutrality:** While fiber remains the preferred long-term technology, BEAD's high cost-per-location thresholds are opening the door for fixed wireless access (FWA), low-earth orbit (LEO) satellites, and cable upgrades in extremely hard-to-reach rural zones [20-22].
+*   **Deployment Hurdles:** The influx of capital is creating severe bottlenecks. The industry expects significant shortages in broadband construction workers and technicians by 2026 [23]. Furthermore, lengthy permitting processes, right-of-way challenges, and complex environmental regulations are threatening to delay rollout schedules [24-26].
+
+### 4. AI-Native Networks and Operational Automation
+Artificial intelligence is shifting from a novelty to a foundational requirement for telecom infrastructure. By 2026, network operators are demanding "Agentic AI" and autonomous systems capable of self-optimizing, predicting demand spikes, and preempting hardware failures [27]. 
+*   **Software-Defined Shift:** The market is migrating from proprietary hardware appliances to cloud-native, software-defined networks (SDN). Telecom equipment revenue is increasingly driven by software and managed services, which offer higher margins and stickier customer relationships [28, 29]. 
+*   **Mitigating Labor Shortages:** Operators are increasingly reliant on smart amplifiers and automated telemetry that can be configured remotely via smartphone, drastically reducing the need for costly "truck rolls" and specialized field labor [30-32].
+
+### 5. Supply Chain Volatility and Geopolitical Tariffs
+Global supply chains for telecom equipment remain highly vulnerable to geopolitical shocks.
+*   **Tariffs and Trade Policies:** Shifting trade policies and reciprocal tariffs are increasing the costs of imported semiconductors, raw materials, and RF components. This is forcing operators and OEMs to rethink sourcing, leading to a rise in nearshoring and domestic North American manufacturing to bypass duties and comply with "Build America, Buy America" mandates [20, 33-35].
+*   **Vendor Exclusions:** Stricter mandates in the EU to remove Chinese equipment (e.g., Huawei, ZTE) by 2029 are creating supply fragmentation but also opening premium market share opportunities for Western equipment manufacturers [36, 37].
+
+---
+
+### Top 10 Most Important Sources Discovered
+
+| Source Name | Why It Matters |
+| :--- | :--- |
+| **"2026 Cable Trends to Watch" (Vecima Networks)** | Outlines the exact competitive mindset of a direct peer. Highlights the industry shift toward AI telemetry, DOCSIS 4.0 smart amplifiers, and network reliability over sheer speed metrics [38-40]. |
+| **"DOCSIS spending dips again ahead of expected 2026 rebound" (Light Reading)** | Dell'Oro Group market data confirms that 2026 will be the inflection point for DAA and DOCSIS 4.0 infrastructure spending as MSOs begin deploying new unified Broadcom chips [3, 41]. |
+| **"Distributed Gain Architecture White Paper" (Technetix)** | Details Technetix's core competitive moat. Proves how DGA mitigates the OPEX and energy penalties of upgrading HFC networks to 10G, a major macro concern for cable operators [14, 16, 17]. |
+| **"5 Trends Driving Fibre Optic Deployment in 2026" (Wray Castle)** | Provides a macro view on the convergence of 5G, fiber, and satellite, as well as the workforce constraints and AI-automated planning tools required for 2026 deployments [42-44]. |
+| **"What's Next for Broadband Expansion?" (Pew Charitable Trusts)** | Identifies the primary headwinds facing the $42.5B BEAD program, specifically permitting delays, materials supply chain risks, and acute workforce shortages in 2026 [23, 45, 46]. |
+| **"Hybrid Fiber Coaxial Market Size & Share Analysis" (Mordor Intelligence)** | Confirms the HFC market will grow at a 7.6% CAGR through 2030, driven by Node+0 architectures and GaN amplifiers, countering the narrative that FTTH will immediately kill cable [6, 47]. |
+| **"Technetix CEO sees 1.8GHz upgrades fueling cable tech growth" (Light Reading)** | Features direct quotes from Technetix's CEO on strategic positioning, showcasing how 1.8GHz amplifier upgrades are driving massive (282%) regional revenue surges in the Americas [32, 48]. |
+| **"Why Global Supply Chains Are Becoming Less Predictable in 2026"** | Highlights critical hardware manufacturing risks, including raw material price volatility, shipping reroutes, and tariff pressures forcing the nearshoring of electronics [34, 49, 50]. |
+| **"The Economics of Cable Broadband Upgrades" (Nokia / Fierce Network)** | Highlights the existential threat to HFC. Compares the CAPEX/OPEX of DOCSIS 4.0 vs. FTTH, revealing that cable operators face high ongoing power and maintenance costs compared to fiber [12, 51]. |
+| **"Broadband in 2026: Emerging Trends in Networks" (NCTA)** | Explains how AI-native networks and the shift to Wi-Fi 8 are moving the industry focus away from simple gigabit speeds toward low-latency, autonomous, edge-enabled customer experiences [27, 52, 53]. |
+
+---
+
+### Summary of Key Themes Assessed
+
+The macro environment for telecom equipment providers like Technetix over the next two years is defined by a **high-stakes balancing act between maximizing legacy infrastructure and deploying next-generation technology.** 
+
+1.  **The Renaissance of Cable (DOCSIS 4.0):** Rumors of coaxial cable's death have been greatly exaggerated. Cable operators are defending their turf against fiber overbuilders by pushing HFC limits to 1.8GHz and adopting DAA. 2026 marks the commercial acceleration of this hardware cycle.
+2.  **Sustainability as a Financial Imperative:** Because DOCSIS 4.0 requires higher spectrum frequencies, signal loss becomes a major issue. Traditional high-power amplifiers drain energy and increase OPEX. Solutions that lower energy footprints and simplify architectures (like Technetix's DGA) are no longer just ESG initiatives; they are critical to network profitability. 
+3.  **The Deployment Bottleneck:** While public funds (BEAD) are flowing, the physical reality of building networks is fraught with friction. Supply chain unpredictability, tariff-driven cost spikes, and a severe shortage of qualified broadband technicians mean that vendors offering automated, easily installed, and cloud-managed equipment will win out over those selling "dumb" hardware.
+4.  **Convergence and Intelligence:** The lines between fiber, cable, and wireless are blurring. Success in 2026 relies on multi-vendor interoperability and embedding AI directly into network operations to guarantee latency, reliability, and automated fault resolution.</script>
+
+    <script>
+        // Data parsed from python injection
+        const rawQuiz = `# Broadband Flashcards
+`;
+        const rawFlashcards = `# Broadband Flashcards
+
+## Card 1
+
+**Front:** What are the theoretical maximum downstream and upstream speeds supported by DOCSIS 4.0?
+
+**Back:** \\$10\\$ Gbps downstream and \\$6\\$ Gbps upstream.
+
+---
+
+## Card 2
+
+**Front:** Which technology allows DOCSIS 4.0 to transmit data upstream and downstream simultaneously over the same spectrum?
+
+**Back:** Full Duplex DOCSIS (FDX).
+
+---
+
+## Card 3
+
+**Front:** How does Extended Spectrum DOCSIS (ESD) increase cable network capacity?
+
+**Back:** It expands the usable frequency range up to \\$1.8\\$ GHz.
+
+---
+
+## Card 4
+
+**Front:** According to the Fiber Broadband Association, what percentage of U.S. households were serviceable by fiber by the end of 2025?
+
+**Back:** \\$60\\$ percent.
+
+---
+
+## Card 5
+
+**Front:** The _____ program represents \\$\\\$42.45\\$ billion in federal funding intended to drive peak broadband construction in 2026 and 2027.
+
+**Back:** Broadband Equity, Access, and Deployment (BEAD)
+
+---
+
+## Card 6
+
+**Front:** In 2026 cable trends, what has replaced 'speed' as the primary differentiator for operators?
+
+**Back:** Quality of experience (consistency, availability, and latency).
+
+---
+
+## Card 7
+
+**Front:** What is the primary benefit of Distributed Gain Architecture (DGA) regarding power consumption?
+
+**Back:** It can cross a coaxial length using only \\$1/3\\$ of the power of traditional networks.
+
+---
+
+## Card 8
+
+**Front:** Term: Low Latency DOCSIS (LLD)
+
+**Back:** Definition: A set of features designed to reduce lag and delay for real-time applications like gaming and video conferencing.
+
+---
+
+## Card 9
+
+**Front:** Which company holds a \\$98\\$ percent market share in virtual CMTS (vCMTS) as of 2025?
+
+**Back:** Harmonic.
+
+---
+
+## Card 10
+
+**Front:** What is the intended purpose of 'smart amplifiers' in DOCSIS 4.0 deployments?
+
+**Back:** To provide better telemetry and software-driven control of the outside plant.
+
+---
+
+## Card 11
+
+**Front:** The upcoming IEEE 802.3dj standard aims to support a lane rate of _____ to enable \\$1.6\\$ terabit per second speeds.
+
+**Back:** \\$200\\$ Gb/s
+
+---
+
+## Card 12
+
+**Front:** What is the main advantage of using pre-terminated fiber solutions in urban deployments?
+
+**Back:** They can reduce installation costs by half and accelerate deployment by \\$70\\$ percent.
+
+---
+
+## Card 13
+
+**Front:** Why is 50G-PON considered 'future-ready' for current fiber operators?
+
+**Back:** It can coexist on the same fiber with GPON and XGS-PON using a coexistence element.
+
+---
+
+## Card 14
+
+**Front:** In 2026, what percentage of a fiber project's cost is typically represented by permitting?
+
+**Back:** \\$10\\$ percent.
+
+---
+
+## Card 15
+
+**Front:** Term: Hollow-core fiber
+
+**Back:** Definition: An advanced fiber type reaching commercial viability that uses air-filled cores to reduce latency and signal degradation.
+
+---
+
+## Card 16
+
+**Front:** What is the primary driver of 'Experience-First Networks' in 2026?
+
+**Back:** The shift from marketing peak speeds to guaranteeing application-level reliability and low latency.
+
+---
+
+## Card 17
+
+**Front:** Which U.S. cable operator was the first to launch commercial DOCSIS 4.0 services in early 2024?
+
+**Back:** Comcast (Xfinity).
+
+---
+
+## Card 18
+
+**Front:** What is the significance of the year 2026 for retail DOCSIS 4.0 modems?
+
+**Back:** They are expected to finally become available for direct consumer purchase on retail shelves.
+
+---
+
+## Card 19
+
+**Front:** How does AI-assisted validation improve cable network software release cycles?
+
+**Back:** It allows operators to deploy faster while maintaining stability through automated regression testing.
+
+---
+
+## Card 20
+
+**Front:** In HFC evolution, what is the target spectrum expansion beyond DOCSIS 4.0 currently being researched?
+
+**Back:** \\$3\\$ GHz and \\$6\\$ GHz architectures.
+
+---
+
+## Card 21
+
+**Front:** What is 'Make Ready' cost in the context of fiber deployment?
+
+**Back:** The cost associated with prepping existing utility poles or infrastructure for new fiber installation.
+
+---
+
+## Card 22
+
+**Front:** Which technology is used by LEO satellite constellations to connect ground stations to regional points of presence?
+
+**Back:** Terrestrial fiber backhaul.
+
+---
+
+## Card 23
+
+**Front:** What is the benefit of 'Unified DOCSIS 4.0' chipsets developed by Broadcom?
+
+**Back:** They support both Full Duplex (FDX) and Extended Spectrum (ESD) in a single device.
+
+---
+
+## Card 24
+
+**Front:** In the Technetix DGA model, amplifiers are reduced to the size of an _____.
+
+**Back:** outdoor tap
+
+---
+
+## Card 25
+
+**Front:** What is the primary obstacle identified for broadband rollouts in rural U.S. counties during 2026?
+
+**Back:** Right-of-way and 'make ready' challenges.
+
+---
+
+## Card 26
+
+**Front:** Which fiber technology is specifically designed to simplify installation in indoor environments with tight turns?
+
+**Back:** Bend-insensitive fiber.
+
+---
+
+## Card 27
+
+**Front:** The shift from device health metrics to _____ telemetry allows AI to reflect how subscribers actually experience the network.
+
+**Back:** service-level
+
+---
+
+## Card 28
+
+**Front:** What total project expenditure percentage was attributed to labor and materials in 2025 fiber builds?
+
+**Back:** \\$55\\$ percent.
+
+---
+
+## Card 29
+
+**Front:** Which company introduced an 'AI-native' networking platform in January 2024 to automate network operations?
+
+**Back:** Juniper Networks.
+
+---
+
+## Card 30
+
+**Front:** How does 'microtrenching' reduce the cost of fiber deployment in urban areas?
+
+**Back:** By cutting shallow trenches into existing pavement instead of using traditional deep boring techniques.
+
+---
+
+## Card 31
+
+**Front:** What is the projected value of the global Telecom Equipment Market by 2035?
+
+**Back:** \\$\\\$697.0\\$ billion.
+
+---
+
+## Card 32
+
+**Front:** What is the primary goal of Open ONT/OLT initiatives in fiber networking?
+
+**Back:** To break vendor lock-in by ensuring interoperability between different manufacturers' equipment.
+
+---
+
+## Card 33
+
+**Front:** In the 2026 cable landscape, what does 'L4S' stand for in the context of latency?
+
+**Back:** Low Latency, Low Loss, Scalable throughput.
+
+---
+
+## Card 34
+
+**Front:** Term: Virtual Segmentation
+
+**Back:** Definition: An innovation that exploits existing fixed network assets to enhance mobile backhaul and mid-haul data.
+
+---
+
+## Card 35
+
+**Front:** How many new fiber passings were recorded in the U.S. in 2025?
+
+**Back:** \\$11.8\\$ million.
+
+---
+
+## Card 36
+
+**Front:** Which organization provides the 5G Fund for Rural America to support deployment in underserved areas?
+
+**Back:** The Federal Communications Commission (FCC).
+
+---
+
+## Card 37
+
+**Front:** What is the role of a CMTS in a cable network?
+
+**Back:** It is the Cable Modem Termination System that exchanges digital signals with cable modems on the network.
+
+---
+
+## Card 38
+
+**Front:** By 2026, the demand for symmetrical gigabit speeds has made _____ the preferred long-term access technology.
+
+**Back:** fiber
+
+---
+
+## Card 39
+
+**Front:** What is the primary challenge for broadband operators regarding the 2026 workforce?
+
+**Back:** A shortage of hundreds of thousands of skilled workers needed for construction and technical roles.
+
+---
+
+## Card 40
+
+**Front:** How does Distributed Access Architecture (DAA) improve cable network capacity?
+
+**Back:** By moving processing functions from the headend to the digital nodes at the edge of the network.
+
+---
+
+## Card 41
+
+**Front:** What is the 'One Big Beautiful Bill' Act's expected impact on fiber deployment, according to Gary Bolton?
+
+**Back:** It provides tax policies (like bonus depreciation) that act as a 'shot of adrenaline' for investment.
+
+---
+
+## Card 42
+
+**Front:** Which country is expected to have the highest CAGR in the telecom equipment market between 2025 and 2035?
+
+**Back:** China (\\$10.1\\$%).
+
+---
+
+## Card 43
+
+**Front:** Term: Symmetrical speed
+
+**Back:** Definition: A connection where the upload speed is equal to the download speed.
+
+---
+
+## Card 44
+
+**Front:** What is the primary function of a vCMTS?
+
+**Back:** A virtualized Cable Modem Termination System that replaces hardware-based cores with software running on off-the-shelf servers.
+
+---
+
+## Card 45
+
+**Front:** In 2026, why are some states using a 'mixed technology' approach for BEAD projects?
+
+**Back:** To reach high-cost or difficult terrain areas where fiber is prohibitively expensive using wireless or satellite.
+
+---
+
+## Card 46
+
+**Front:** What benefit does 'closed-loop assurance' provide to automated network operations?
+
+**Back:** It identifies and resolves network issues automatically without human intervention.
+
+---
+
+## Card 47
+
+**Front:** Which specific component segment is projected to hold over \\$50\\$ percent of total telecom equipment market revenue in 2025?
+
+**Back:** Hardware.
+
+---
+
+## Card 48
+
+**Front:** How does 'node densification' affect HFC network performance?
+
+**Back:** It reduces the number of subscribers sharing a single node, increasing individual bandwidth and reliability.
+
+---
+
+## Card 49
+
+**Front:** Which architecture uses 'smaller amplifiers' to improve signal quality and enable higher modulation schemes?
+
+**Back:** Distributed Gain Architecture (DGA).
+
+---
+
+## Card 50
+
+**Front:** What is the 'high-split' upgrade in cable networks?
+
+**Back:** An upgrade that reallocates more spectrum to the upstream path to increase upload speeds.
+
+---
+
+## Card 51
+
+**Front:** By early 2026, what percentage of the U.S. households had access to multiple fiber providers?
+
+**Back:** More than \\$16\\$ percent.
+
+---
+
+## Card 52
+
+**Front:** What does 'DAA' stand for in modern broadband architecture?
+
+**Back:** Distributed Access Architecture.
+
+---
+
+## Card 53
+
+**Front:** The removal of strict _____ preferences in BEAD scoring has allowed states like Kansas more flexibility in technology choice.
+
+**Back:** fiber
+
+---
+
+## Card 54
+
+**Front:** Term: SFP-based OLT
+
+**Back:** Definition: An Optical Line Terminal integrated into a small form-factor pluggable transceiver for compact fiber deployment.
+
+---
+
+## Card 55
+
+**Front:** What is the significance of the year 2028 in fiber market projections?
+
+**Back:** It is the year fiber is on track to become the dominant broadband delivery platform in the U.S.
+
+---
+
+## Card 56
+
+**Front:** How does 'Network Slicing' in 5G benefit telecom operators?
+
+**Back:** It allows them to create multiple virtual networks on a single physical infrastructure for different service levels.
+
+---
+
+## Card 57
+
+**Front:** What is 'ESD' also known as in the context of frequency duplexing?
+
+**Back:** Frequency Division Duplex (FDD).
+
+---
+
+## Card 58
+
+**Front:** Which organization published the DOCSIS 4.0 standard in 2020?
+
+**Back:** CableLabs.
+
+---
+
+## Card 59
+
+**Front:** Why is 'jitter variance' a critical KPI for 2026 networks?
+
+**Back:** Consistent performance is often more important for user experience than peak burst speeds.
+
+---
+
+## Card 60
+
+**Front:** In 2025, which U.S. states recorded the largest growth in fiber coverage?
+
+**Back:** Arizona, Idaho, Maine, New Mexico, and Wyoming.
+
+---
+
+## Card 61
+
+**Front:** What is the name of Comcast's DOCSIS 4.0 gateway that includes Wi-Fi 7?
+
+**Back:** XB10.
+
+---
+
+## Card 62
+
+**Front:** Which technology is being trialed in Europe and China to provide ultra-secure links for sensitive data?
+
+**Back:** Quantum key distribution (QKD) over fiber.
+
+---
+
+## Card 63
+
+**Front:** What is the primary purpose of the 'coexistence element' in a PON network?
+
+**Back:** To allow different generations of PON (like GPON and 50G-PON) to run on the same fiber simultaneously.
+
+---
+
+## Card 64
+
+**Front:** How does 'virtualized RAN' (vRAN) differ from traditional RAN?
+
+**Back:** It runs radio access functions as software on general-purpose servers rather than on proprietary hardware.
+
+---
+
+## Card 65
+
+**Front:** Term: HFC
+
+**Back:** Definition: Hybrid Fiber-Coaxial; a telecommunications industry term for a network that combines optical fiber and coaxial cable.
+
+---
+`;
+
+        // 1. Markdown Parsing
+        document.getElementById('content-briefing').innerHTML = marked.parse(document.getElementById('md-briefing').textContent);
+        document.getElementById('content-intel').innerHTML = marked.parse(document.getElementById('md-intel').textContent);
+        document.getElementById('content-research').innerHTML = marked.parse(document.getElementById('md-research').textContent);
+
+        // 2. Tab Navigation
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.classList.remove('active', 'bg-white/10', 'border-l-4', 'border-accent');
+                });
+                tab.classList.add('active', 'bg-white/10', 'border-l-4', 'border-accent');
+                
+                contents.forEach(c => c.classList.add('hidden'));
+                document.getElementById('content-' + tab.dataset.target).classList.remove('hidden');
+            });
+        });
+
+        // Initialize first tab
+        tabs[0].classList.add('active', 'bg-white/10', 'border-l-4', 'border-accent');
+
+        // 3. Audio Player Logic
+        const audio = document.getElementById('audioElement');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const visualizer = document.getElementById('visualizer');
+
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                visualizer.classList.remove('paused');
+            } else {
+                audio.pause();
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+                visualizer.classList.add('paused');
+            }
+        });
+
+        // 4. Parser for Quiz & Flashcards
+        function parseQA(text) {
+            const pairs = [];
+            // Handle specific format from NotebookLM
+            let combined = text.replace(/\*\*Question.*?\*\*|Q:|Question:|\*\*Q.*?\*\*/gi, '%%%Q%%%');
+            combined = combined.replace(/\*\*Answer.*?\*\*|A:|Answer:|\*\*A.*?\*\*/gi, '%%%A%%%');
+            
+            let parts = combined.split('%%%Q%%%');
+            for(let i=1; i<parts.length; i++) {
+                let qaPart = parts[i].split('%%%A%%%');
+                if(qaPart.length >= 2) {
+                    let q = qaPart[0].trim().replace(/^[^a-zA-Z0-9]+/, '');
+                    let a = qaPart[1].split('%%%Q%%%')[0].trim().replace(/^[^a-zA-Z0-9]+/, '');
+                    pairs.push({q, a});
+                }
+            }
+            if(pairs.length === 0) {
+                let chunks = text.split('\n\n').filter(x => x.trim().length > 10);
+                for(let i=0; i<chunks.length-1; i+=2) {
+                    pairs.push({q: chunks[i], a: chunks[i+1]});
+                }
+            }
+            return pairs.length > 0 ? pairs : [{q: "Could not parse flashcards.", a: "Check the raw markdown file."}];
+        }
+
+        function parseQuiz(text) {
+            let questions = [];
+            let parts = text.split(/\*\*Question [0-9]+.*?\*\*|Question [0-9]+:|^[0-9]+\./gm).filter(x => x.trim().length > 10);
+            
+            if(parts.length < 2) return [];
+            
+            for(let p of parts) {
+                if(p.toLowerCase().includes("answer key") || p.toLowerCase().includes("answers:")) continue;
+                
+                let lines = p.trim().split('\n').filter(l => l.trim().length > 0);
+                let title = lines[0];
+                let options = [];
+                let correctOpt = -1; 
+                
+                for(let i=1; i<lines.length; i++) {
+                    let l = lines[i].trim();
+                    if(l.match(/^[A-E][\.\)]|^- /i)) {
+                        let isCorrect = l.includes('**') || l.includes('Correct');
+                        let cleanText = l.replace(/^[A-E][\.\)]|^- |\*\*/gi, '').trim();
+                        options.push(cleanText);
+                        if(isCorrect) correctOpt = options.length - 1;
+                    }
+                }
+                
+                if(options.length > 0) {
+                    if(correctOpt === -1) correctOpt = 0; 
+                    questions.push({q: title, opts: options, ans: correctOpt});
+                }
+            }
+            
+            return questions;
+        }
+
+        // Initialize Flashcards
+        const fcData = parseQA(rawFlashcards);
+        let currFc = 0;
+        let isFlipped = false;
+        
+        function updateFC() {
+            document.getElementById('fc-question').innerHTML = marked.parseInline(fcData[currFc].q);
+            document.getElementById('fc-answer').innerHTML = marked.parseInline(fcData[currFc].a);
+            document.getElementById('fc-current').innerText = currFc + 1;
+            document.getElementById('fc-total').innerText = fcData.length;
+            
+            const dots = document.getElementById('fc-dots');
+            dots.innerHTML = '';
+            for(let i=0; i<fcData.length; i++) {
+                dots.innerHTML += \`<div class="w-2 h-2 rounded-full \${i===currFc ? 'bg-accent' : 'bg-white/20'} transition-colors"></div>\`;
+            }
+        }
+        
+        window.flipCard = function() {
+            isFlipped = !isFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            if(isFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        };
+        
+        window.nextCard = function(e) {
+            if (e) e.stopPropagation();
+            if(isFlipped) { flipCard(); setTimeout(() => changeFC(1), 300); }
+            else changeFC(1);
+        };
+        
+        window.prevCard = function(e) {
+            if (e) e.stopPropagation();
+            if(isFlipped) { flipCard(); setTimeout(() => changeFC(-1), 300); }
+            else changeFC(-1);
+        };
+
+        function changeFC(dir) {
+            currFc = (currFc + dir + fcData.length) % fcData.length;
+            updateFC();
+        }
+        
+        updateFC();
+
+        // Initialize Quiz
+        const quizData = parseQuiz(rawQuiz);
+        const quizContainer = document.getElementById('quiz-container');
+        
+        if(quizData.length === 0) {
+            quizContainer.innerHTML = \`<div class="glass p-8 rounded-xl"><p>Please view the raw 06_pre_call_quiz.md file for the complete quiz context.</p></div>\`;
+        } else {
+            let qHTML = '';
+            quizData.forEach((q, idx) => {
+                qHTML += \`
+                <div class="glass p-6 rounded-xl mb-6">
+                    <h3 class="text-xl font-semibold mb-4 text-blue-200">\${idx+1}. \${q.q}</h3>
+                    <div class="space-y-3">
+                \`;
+                q.opts.forEach((opt, oidx) => {
+                    qHTML += \`
+                        <button class="quiz-opt-\${idx} w-full text-left p-4 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition flex items-center justify-between" onclick="selectOpt(\${idx}, \${oidx}, \${q.ans}, this)">
+                            <span>\${opt}</span>
+                            <i class="fa-solid fa-circle-check text-green-500 opacity-0 transition-opacity"></i>
+                            <i class="fa-solid fa-circle-xmark text-red-500 opacity-0 transition-opacity absolute right-4"></i>
+                        </button>
+                    \`;
+                });
+                qHTML += \`</div></div>\`;
+            });
+            quizContainer.innerHTML = qHTML;
+        }
+
+        window.selectOpt = function(qIdx, oIdx, cIdx, btn) {
+            const opts = document.querySelectorAll(\`.quiz-opt-\${qIdx}\`);
+            opts.forEach((o, i) => {
+                o.disabled = true;
+                o.classList.remove('hover:bg-white/10', 'cursor-pointer');
+                if(i === cIdx) {
+                    o.classList.add('bg-green-500/20', 'border-green-500/50');
+                    o.querySelector('.fa-circle-check').classList.remove('opacity-0');
+                } else if(i === oIdx && i !== cIdx) {
+                    o.classList.add('bg-red-500/20', 'border-red-500/50');
+                    o.querySelector('.fa-circle-xmark').classList.remove('opacity-0');
+                    o.querySelector('.fa-circle-xmark').classList.remove('absolute', 'right-4');
+                }
+            });
+        };
+    </script>
+</body>
+</html>
